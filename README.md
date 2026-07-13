@@ -37,6 +37,10 @@ Rust commands (src-tauri/src/lib.rs)
 media.rs  ──►  Tools ──►  ffmpeg · exiftool (bundled | system) · sips
 ```
 
+## Install
+
+Download the latest `.dmg` from **[Releases](https://github.com/okbrk/converter/releases/latest)**, open it, and drag **Converter** to Applications. On first launch, right-click the app → **Open** (it's ad-hoc signed, so Gatekeeper asks once). After that it **auto-updates**: on launch it checks for a newer release and offers "Update & Restart".
+
 ## Develop
 
 ```bash
@@ -57,6 +61,18 @@ The bundled binaries live in `src-tauri/resources/` (`ffmpeg` ≈ 63 MB, `exifto
 > After (re)copying resources, run `chmod -R u+w src-tauri/resources`. Homebrew ships many exiftool files read-only, and `tauri dev` copies resources next to the dev binary — on the second run it can't overwrite read-only copies and fails with `Permission denied (os error 13)`.
 
 > Bundled ffmpeg is an arm64 static build (Apple Silicon). A universal build would add Intel support.
+
+## Releases & auto-updates
+
+The app checks `github.com/okbrk/converter/releases/latest/download/latest.json` on launch and installs signed updates (Tauri updater plugin). To cut a new version:
+
+```bash
+scripts/release.sh 0.1.1
+```
+
+This bumps the version across the manifests, builds a signed bundle, writes `latest.json`, and publishes a GitHub release with the `.app.tar.gz` (update artifact) + `.dmg` (manual install). Installed apps offer the update on their next launch.
+
+> **Signing key:** updates are signed with `~/.tauri/converter-updater.key` (public key lives in `tauri.conf.json`). **Back it up** — lose it and you can no longer ship updates. For CI, store it as the `TAURI_SIGNING_PRIVATE_KEY` secret.
 
 ## Tests
 
